@@ -171,6 +171,21 @@
 .translation-word-source {
   font-style: italic;
 }
+/* A published translation of a tapped Tosafot phrase. The long ones scroll, so
+   the Hebrew under the popup stays in view. */
+.translation-published {
+  max-height: min(18rem, 42dvh);
+  overflow-y: auto;
+  line-height: 1.5;
+}
+.translation-credit {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font: 400 11.5px / 1.45 var(--font-ui);
+}
+.translation-credit a {
+  color: inherit;
+}
 @media (prefers-reduced-motion: no-preference) {
   .translation-word-info {
     animation: translation-info-in 180ms ease-out;

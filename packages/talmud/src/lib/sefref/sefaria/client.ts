@@ -393,6 +393,25 @@ class SefariaAPI {
     return response.json();
   }
 
+  /** One named English version of a page's Tosafot, or undefined when Sefaria
+   *  does not have that version for the page. */
+  async getTosafotVersion(
+    tractate: string,
+    page: string,
+    versionTitle: string,
+  ): Promise<{ text: unknown; license?: string } | undefined> {
+    const ref = encodeURIComponent(`Tosafot on ${tractate} ${page}`);
+    const version = encodeURIComponent(`english|${versionTitle}`);
+    const response = await fetch(`${SEFARIA_API_BASE}/v3/texts/${ref}?version=${version}`);
+    // Some pages have no Tosafot at all.
+    if (response.status === 404) return undefined;
+    if (!response.ok) throw new Error(`Failed to fetch Tosafot version: ${response.statusText}`);
+    const data = (await response.json()) as {
+      versions?: Array<{ versionTitle?: string; license?: string; text: unknown }>;
+    };
+    return data.versions?.find((v) => v.versionTitle === versionTitle);
+  }
+
   async getRelated(ref: string): Promise<SefariaRelatedResponse> {
     const url = `${SEFARIA_API_BASE}/related/${ref}`;
 

@@ -74,6 +74,11 @@ export function keyForSefariaBundle(tractate: string, page: string): string {
 export function keyForSefariaSegments(tractate: string, page: string): string {
   return `sefaria-seg:v1:${tractate}:${page}`;
 }
+/** The published phrase-by-phrase English Tosafot of a page, as phrases. Bump
+ *  the version when lib/tosafot-english/parse.ts reads the text differently. */
+export function keyForTosafotEnglish(tractate: string, page: string): string {
+  return `tosafot-en:v1:${tractate}:${page}`;
+}
 export function keyForRishonim(tractate: string, page: string): string {
   return `rishonim:v4:${tractate}:${page}`;
 }

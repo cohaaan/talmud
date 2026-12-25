@@ -2,10 +2,18 @@ import { phraseGloss } from '../lib/translation-phrases';
 
 import { readingBreak } from './readingBoundaries';
 
+export interface PublishedText {
+  text: string;
+  /** The whole comment on Sefaria, with the translator's notes. */
+  url: string;
+}
+
 export interface TappedPhrase {
   tapped: HTMLElement;
   words: HTMLElement[];
   autoExpand: boolean;
+  /** A published translation of exactly these words, shown instead of asking for one. */
+  published?: PublishedText;
 }
 
 /** Only match consecutive printed words in one aligned segment or commentary piece. */

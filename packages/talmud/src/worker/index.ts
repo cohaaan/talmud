@@ -307,6 +307,7 @@ import { registerQaRoutes } from './routes/qa';
 import { clientIp as questionsClientIp, registerQuestionsRoutes } from './routes/questions';
 import { readEnrichedForPerson, registerRabbiAdminRoutes } from './routes/rabbi-admin';
 import { registerRegionMesorahRoutes } from './routes/region-mesorah';
+import { registerTosafotEnglishRoutes } from './routes/tosafot-english';
 import { registerTranslateRoutes } from './routes/translate';
 import { registerUsageRoutes } from './routes/usage';
 import { registerUsageReportRoutes } from './routes/usage-report';
@@ -6578,6 +6579,7 @@ registerTranslateRoutes(app);
 // POST /api/word-info: the language and shoresh line under a one-word
 // translation. See ./routes/word-info.
 registerWordInfoRoutes(app);
+registerTosafotEnglishRoutes(app);
 
 interface GenerationsResult {
   rabbis: Array<{

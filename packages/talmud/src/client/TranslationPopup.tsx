@@ -6,6 +6,7 @@ import { LruMap } from '../lib/lruMap';
 import { phraseGloss } from '../lib/translation-phrases';
 import { hasWordInfo, markRootLetters, type WordInfo, wordInfoEligible } from '../lib/word-info';
 import { lang, t } from './i18n';
+import type { PublishedText } from './tappedPhrase';
 
 type Rect = { top: number; left: number; bottom: number; right: number };
 
@@ -43,6 +44,9 @@ export interface TranslationPopupProps {
   hasPhrase?: boolean;
   hasSentence?: boolean;
   onScopeChange?: (scope: TranslationScope) => void;
+  /** A published translation of the selected words. Shown with its credit, and
+   *  no translation is asked for. */
+  published?: PublishedText;
   /** A rabbi's name or a place was tapped: show the name and a link to its
    *  card instead of fetching a translation. */
   entity?: PopupEntity;
@@ -88,14 +92,14 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
       lang: lang(),
     }),
   );
-  const showTranslation = createMemo(() => !props.entity);
+  const showTranslation = createMemo(() => !props.entity && !props.published);
 
   // The language and shoresh of one plain word, asked for beside the
   // translation and shown on the word's own row. A phrase, an abbreviation, a
   // name card and the old Yerushalmi page get none and make no request.
   const [info, setInfo] = createSignal<WordInfo | null>(null);
   const infoRequest = createMemo(() =>
-    !props.entity && !props.corpus && wordInfoEligible(props.word)
+    !props.entity && !props.published && !props.corpus && wordInfoEligible(props.word)
       ? JSON.stringify({
           word: props.word,
           tractate: props.tractate,
@@ -290,8 +294,12 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
       window.scrollBy({ top: -deficit });
       requestAnimationFrame(() => placeAbove(false));
     }
+    // At the top of the page there is nothing left to scroll. A long published
+    // phrase would then cover its own words, so it goes under them.
+    const covers =
+      !!props.published && a.top - h - GAP < TOP_MARGIN && !(allowScroll && deficit > 0);
     setMobilePos({
-      top: Math.max(TOP_MARGIN, a.top - h - GAP),
+      top: covers ? a.bottom + GAP : Math.max(TOP_MARGIN, a.top - h - GAP),
       left: clampCenterX((a.left + a.right) / 2),
     });
   };
@@ -342,7 +350,7 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
         padding: '0.6rem 0.9rem',
         // A single word keeps room beside it for its language and shoresh.
         'min-width': infoRequest() ? '15rem' : '10rem',
-        'max-width': 'min(22rem, calc(100vw - 16px))',
+        'max-width': `min(${props.published ? '28rem' : '22rem'}, calc(100vw - 16px))`,
         'max-height': 'calc(100dvh - 16px)',
         'box-sizing': 'border-box',
         'overflow-y': 'auto',
@@ -409,6 +417,21 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
                 <span style={{ color: '#c33' }}>{error()}</span>
               </Show>
               <Show when={!loading() && !error() && translation()}>{translation()}</Show>
+              <Show when={props.published}>
+                {(published) => (
+                  <>
+                    <div dir="ltr" lang="en" class="translation-published">
+                      {published().text}
+                    </div>
+                    <div class="translation-credit">
+                      {t('translation.tosafotCredit')}{' '}
+                      <a href={published().url} target="_blank" rel="noopener noreferrer">
+                        {t('translation.tosafotSource')}
+                      </a>
+                    </div>
+                  </>
+                )}
+              </Show>
             </div>
             <Show when={info()?.origin?.word}>
               <div class="translation-word-note">
@@ -438,7 +461,7 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
                 </For>
               </fieldset>
             </Show>
-            <Show when={props.mobile}>
+            <Show when={props.mobile && !props.published}>
               <div
                 style={{
                   'margin-top': '0.4rem',

@@ -21,6 +21,7 @@ import { z } from 'zod';
 import type { ParallelCandidate } from '../lib/aggadata/parallels';
 import {
   fetchHebrewBooksDaf,
+  flattenTalmudCommentaryPieces,
   type HalachicRefBundle,
   type HebrewBooksDaf,
   type MishnaBundle,
@@ -34,6 +35,12 @@ import {
 } from '../lib/sefref';
 import type { DafyomiDaf } from '../lib/sefref/dafyomi/schema';
 import { isYerushalmiTractate } from '../lib/sefref/tractates';
+import { parseTosafotPhrases } from '../lib/tosafot-english/parse';
+import {
+  TOSAFOT_ENGLISH_LICENSE,
+  TOSAFOT_ENGLISH_VERSION,
+  type TosafotEnglishPage,
+} from '../lib/tosafot-english/source';
 import {
   keyForCodeSources,
   keyForDafTopics,
@@ -47,6 +54,7 @@ import {
   keyForSefariaBundle,
   keyForSefariaSegments,
   keyForTalmudParallels,
+  keyForTosafotEnglish,
   keyForYerushalmi,
 } from './cache-keys';
 import { scrapeDafyomiLive } from './dafyomi-live';
@@ -152,6 +160,10 @@ const halachaRefBundle = z.record(
     }),
   ),
 );
+
+const tosafotEnglishPage = z.looseObject({
+  comments: z.record(z.string(), z.array(z.looseObject({ he: z.string(), en: z.string() }))),
+});
 
 const parallelCandidates = z.array(
   z.looseObject({
@@ -304,6 +316,36 @@ export async function getSefariaPageCached(
     await writeCache(cache, key, data);
     return data;
   } catch {
+    return null;
+  }
+}
+
+/** The published English of a page's Tosafot. Null when Sefaria did not answer;
+ *  a page it has no translation for is saved as an empty one. */
+export async function getTosafotEnglishCached(
+  cache: KVNamespace | undefined,
+  tractate: string,
+  page: string,
+): Promise<TosafotEnglishPage | null> {
+  const key = keyForTosafotEnglish(tractate, page);
+  const hit = await readCache<TosafotEnglishPage>(cache, key, tosafotEnglishPage);
+  if (hit) return hit;
+  try {
+    const version = await sefariaAPI.getTosafotVersion(tractate, page, TOSAFOT_ENGLISH_VERSION);
+    const comments: TosafotEnglishPage['comments'] = {};
+    // A changed licence is a reason to stop showing it, not to carry on.
+    if (version?.license === TOSAFOT_ENGLISH_LICENSE) {
+      const { pieces, keys } = flattenTalmudCommentaryPieces(version.text);
+      pieces.forEach((html, i) => {
+        const phrases = parseTosafotPhrases(html);
+        if (phrases.length) comments[keys[i]] = phrases;
+      });
+    }
+    const answer = { comments };
+    await writeCache(cache, key, answer);
+    return answer;
+  } catch (err) {
+    console.warn(`[source-cache] English Tosafot fetch failed for ${tractate} ${page}:`, err);
     return null;
   }
 }

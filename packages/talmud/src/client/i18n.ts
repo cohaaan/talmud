@@ -2644,6 +2644,10 @@ const CATALOG = {
   'usage.api.mcp.asked.failed': { en: '(failed: {n})', he: '(נכשלו: {n})' },
   'usage.route.dafText': { en: 'Text of a daf', he: 'נוסח של דף' },
   'usage.route.dafAll': { en: 'Everything ready for a daf', he: 'כל מה שמוכן לדף' },
+  'usage.route.tosafotEnglish': {
+    en: 'Published English of Tosafot',
+    he: 'תרגום תוספות לאנגלית שיצא לאור',
+  },
   'usage.route.dafLayout': { en: 'Printed line layout of a daf', he: 'עימוד השורות של דף כבדפוס' },
   'usage.route.dafGenerate': { en: 'Start preparing a daf', he: 'התחלת הכנה של דף' },
   'usage.route.dafyomi': { en: 'Dafyomi study notes for a daf', he: 'חומר הלימוד של דף היומי לדף' },
@@ -3498,6 +3502,14 @@ const CATALOG = {
   'translation.unavailable': {
     en: 'Translation is unavailable right now. Please try again later.',
     he: 'התרגום אינו זמין כרגע. נסו שוב מאוחר יותר.',
+  },
+  'translation.tosafotCredit': {
+    en: 'Translated by Rabbi Ephraim Piekarski.',
+    he: 'תרגום: הרב אפרים פיקרסקי.',
+  },
+  'translation.tosafotSource': {
+    en: 'Full comment on Sefaria (CC BY-NC)',
+    he: 'הדיבור המלא בספריא (CC BY-NC)',
   },
   'translation.mobileHint': {
     en: 'Tap another word within {max} words to translate a region · tap again to close',

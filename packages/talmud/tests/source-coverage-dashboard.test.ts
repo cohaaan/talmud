@@ -71,6 +71,10 @@ const CLASSIFICATION: Record<string, Classification> = {
     role: 'not-source',
     note: 'raw Sefaria page bundle — rolled into the gemara row',
   },
+  keyForTosafotEnglish: {
+    role: 'not-source',
+    note: 'published English for tapped Tosafot words, shown in the word popup only',
+  },
   keyForSefariaSegments: {
     role: 'not-source',
     note: 'raw Sefaria segments — rolled into the gemara row',

@@ -106,6 +106,7 @@ import { MobileShelf } from './MobileShelf';
 import { goTo } from './navigate';
 import { PagePins } from './pagePins';
 import { prepareDafTexts } from './prepareDaf';
+import { fetchPublishedTosafot, findPublishedPhrase } from './publishedTosafot';
 import { TextZoomControl } from './TextZoomControl';
 import { findTappedPhrase, readingRanges, type TappedPhrase } from './tappedPhrase';
 import {
@@ -571,6 +572,10 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
   const [daf, { mutate: updateDaf }] = createResource(loadRef, fetchDaf);
   // Fetched alongside the text, so the daf is drawn once, in its printed shape.
   const [dafLayout] = createResource(loadRef, fetchDafLayout);
+  const [tosafotEnglish] = createResource(
+    () => (lang() === 'en' ? loadRef() : false),
+    fetchPublishedTosafot,
+  );
   const printPlan = createMemo(() => {
     if (dafLayout.loading) return undefined;
     const answer = dafLayout();
@@ -3431,8 +3436,20 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
   );
 
   const selectTappedWord = (word: HTMLElement, e: MouseEvent) => {
-    const phrase = findTappedPhrase(word);
-    setActiveFromWordEls(phrase?.autoExpand ? phrase.words : [word], e, undefined, phrase, word);
+    const english = lang() === 'en' && !tosafotEnglish.loading ? tosafotEnglish() : null;
+    const phrase =
+      (english?.tractate === tractate() && english.page === page()
+        ? findPublishedPhrase(word, english)
+        : undefined) ?? findTappedPhrase(word);
+    setActiveFromWordEls(
+      phrase?.autoExpand ? phrase.words : [word],
+      e,
+      undefined,
+      phrase,
+      word,
+      // A published phrase can be a single word.
+      phrase?.published && 'phrase',
+    );
   };
 
   const selectTranslationScope = (scope: TranslationScope) => {
@@ -3950,6 +3967,16 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
 
     if (!isMobile() && sel && !sel.isCollapsed && sel.rangeCount > 0) {
       const snapped = collectSnappedWords(sel.getRangeAt(0));
+      // A click inside an open published phrase still reads as that whole
+      // selection here. It is not a drag, so the published English stays.
+      const cur = active();
+      if (
+        cur?.scope === 'phrase' &&
+        cur.phrase?.published &&
+        snapped.length === cur.els.length &&
+        snapped.every((el, i) => el === cur.els[i])
+      )
+        return;
       if (snapped.length >= 2 && snapped.length <= MAX_PHRASE_WORDS) {
         const anchor = sel.anchorNode;
         const start = (
@@ -4027,7 +4054,9 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
           return;
         }
       }
-      if (cur && !cur.entity && extendSelection(cur, wordEl, e)) return;
+      // Beside a published phrase, the next tap opens the next phrase.
+      const onPublished = cur?.scope === 'phrase' && cur.phrase?.published;
+      if (cur && !cur.entity && !onPublished && extendSelection(cur, wordEl, e)) return;
       selectTappedWord(wordEl, e);
       return;
     }
@@ -4664,6 +4693,7 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
                   getAnchorRect={() => unionRectOf(a().els)}
                   maxWords={MAX_PHRASE_WORDS}
                   scope={a().scope}
+                  published={a().scope === 'phrase' ? a().phrase?.published : undefined}
                   hasPhrase={!!a().phrase}
                   hasSentence={!!a().sentence}
                   onScopeChange={selectTranslationScope}

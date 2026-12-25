@@ -1343,6 +1343,7 @@ export const ES: Record<string, string> = {
   'usage.api.mcp.asked.failed': '(fallidas: {n})',
   'usage.route.dafText': 'Texto de un daf',
   'usage.route.dafAll': 'Todo lo preparado para un daf',
+  'usage.route.tosafotEnglish': 'Traducción inglesa publicada de Tosafot',
   'usage.route.dafLayout': 'Disposición impresa de las líneas de un daf',
   'usage.route.dafGenerate': 'Empezar a preparar un daf',
   'usage.route.dafyomi': 'Notas de estudio de Dafyomi para un daf',
@@ -1852,6 +1853,8 @@ export const ES: Record<string, string> = {
   'translation.loading': 'Traduciendo…',
   'translation.unavailable':
     'La traducción no está disponible en este momento. Vuelve a intentarlo más tarde.',
+  'translation.tosafotCredit': 'Traducido al inglés por el rabino Ephraim Piekarski.',
+  'translation.tosafotSource': 'Comentario completo en Sefaria (CC BY-NC)',
   'translation.mobileHint':
     'Pulsa otra palabra a un máximo de {max} palabras para traducir el fragmento · vuelve a pulsar para cerrar',
   'translation.seeProfile': 'Ver ficha →',
