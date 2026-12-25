@@ -46,7 +46,7 @@ function decodeEntities(text: string): string {
 }
 
 /** Footnotes can hold their own italics, so the closing tag is found by depth. */
-function withoutFootnotes(html: string): string {
+export function withoutFootnotes(html: string): string {
   const open = /<i class="footnote">/g;
   let out = '';
   let from = 0;

@@ -35,11 +35,13 @@ import {
 } from '../lib/sefref';
 import type { DafyomiDaf } from '../lib/sefref/dafyomi/schema';
 import { isYerushalmiTractate } from '../lib/sefref/tractates';
-import { parseTosafotPhrases } from '../lib/tosafot-english/parse';
+import { LEFT_OUT } from '../lib/tosafot-english/left-out';
+import { parseTosafotPhrases, withoutFootnotes } from '../lib/tosafot-english/parse';
 import {
-  TOSAFOT_ENGLISH_LICENSE,
-  TOSAFOT_ENGLISH_VERSION,
+  TOSAFOT_TRANSLATIONS,
   type TosafotEnglishPage,
+  type TosafotTranslator,
+  WHOLE_COMMENT_TRANSLATORS,
 } from '../lib/tosafot-english/source';
 import {
   keyForCodeSources,
@@ -163,6 +165,7 @@ const halachaRefBundle = z.record(
 
 const tosafotEnglishPage = z.looseObject({
   comments: z.record(z.string(), z.array(z.looseObject({ he: z.string(), en: z.string() }))),
+  whole: z.record(z.string(), z.looseObject({ by: z.string(), html: z.string() })),
 });
 
 const parallelCandidates = z.array(
@@ -331,17 +334,30 @@ export async function getTosafotEnglishCached(
   const hit = await readCache<TosafotEnglishPage>(cache, key, tosafotEnglishPage);
   if (hit) return hit;
   try {
-    const version = await sefariaAPI.getTosafotVersion(tractate, page, TOSAFOT_ENGLISH_VERSION);
-    const comments: TosafotEnglishPage['comments'] = {};
-    // A changed licence is a reason to stop showing it, not to carry on.
-    if (version?.license === TOSAFOT_ENGLISH_LICENSE) {
-      const { pieces, keys } = flattenTalmudCommentaryPieces(version.text);
-      pieces.forEach((html, i) => {
-        const phrases = parseTosafotPhrases(html);
-        if (phrases.length) comments[keys[i]] = phrases;
-      });
+    const versions = await sefariaAPI.getTosafotVersions(
+      tractate,
+      page,
+      Object.values(TOSAFOT_TRANSLATIONS).map((translation) => translation.version),
+    );
+    const piecesBy = (by: TosafotTranslator): [key: string, html: string][] => {
+      const { version, license } = TOSAFOT_TRANSLATIONS[by];
+      const found = versions.find((v) => v.versionTitle === version);
+      // A changed licence is a reason to stop showing it, not to carry on.
+      if (found?.license !== license) return [];
+      const { pieces, keys } = flattenTalmudCommentaryPieces(found.text);
+      return pieces.map((html, i) => [keys[i], html]);
+    };
+    const answer: TosafotEnglishPage = { comments: {}, whole: {} };
+    for (const [key, html] of piecesBy('piekarski')) {
+      const phrases = parseTosafotPhrases(html);
+      if (phrases.length) answer.comments[key] = phrases;
     }
-    const answer = { comments };
+    for (const by of WHOLE_COMMENT_TRANSLATORS)
+      for (const [key, html] of piecesBy(by)) {
+        if (LEFT_OUT.has(`${tractate} ${page}:${key}`)) continue;
+        const text = withoutFootnotes(html).trim();
+        if (text && !answer.comments[key]) answer.whole[key] ??= { by, html: text };
+      }
     await writeCache(cache, key, answer);
     return answer;
   } catch (err) {

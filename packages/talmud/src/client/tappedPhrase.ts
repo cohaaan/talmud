@@ -1,9 +1,14 @@
+import type { TosafotTranslator } from '../lib/tosafot-english/source';
 import { phraseGloss } from '../lib/translation-phrases';
 
 import { readingBreak } from './readingBoundaries';
 
 export interface PublishedText {
+  by: TosafotTranslator;
+  /** One phrase's English, or the HTML of a whole comment's. */
   text: string;
+  /** The comment's opening words. Only set when the English is for all of it. */
+  heading?: string;
   /** The whole comment on Sefaria, with the translator's notes. */
   url: string;
 }

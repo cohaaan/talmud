@@ -3297,6 +3297,12 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
     setActive(null);
   };
 
+  // A whole comment can fill the column, so its popup stays by the tapped word.
+  const popupEls = (a: Pick<ActiveWord, 'els' | 'scope' | 'phrase' | 'selectionOrigin'>) =>
+    a.scope === 'phrase' && a.phrase?.published?.heading && a.selectionOrigin
+      ? [a.selectionOrigin]
+      : a.els;
+
   const setActiveFromWordEls = (
     els: HTMLElement[],
     e?: MouseEvent,
@@ -3322,7 +3328,8 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
       range.setEndAfter(els[els.length - 1]);
       sel.removeAllRanges();
       sel.addRange(range);
-      const r = range.getBoundingClientRect();
+      const near = popupEls({ els, scope, phrase, selectionOrigin });
+      const r = (near === els ? null : unionRectOf(near)) ?? range.getBoundingClientRect();
       const word = els
         .map((el) => (el.textContent ?? '').trim())
         .filter(Boolean)
@@ -3369,7 +3376,7 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
       anchorFrame = 0;
       const current = active();
       if (!current) return;
-      const rect = unionRectOf(current.els);
+      const rect = unionRectOf(popupEls(current));
       const old = current.anchor;
       if (
         rect &&
@@ -3975,8 +3982,13 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
         cur.phrase?.published &&
         snapped.length === cur.els.length &&
         snapped.every((el, i) => el === cur.els[i])
-      )
+      ) {
+        // The Word button then goes by the word clicked last.
+        const word = target?.closest<HTMLElement>('.daf-word');
+        if (word && word !== cur.selectionOrigin && cur.els.includes(word))
+          setActiveFromWordEls(cur.els, e, undefined, cur.phrase, word, 'phrase');
         return;
+      }
       if (snapped.length >= 2 && snapped.length <= MAX_PHRASE_WORDS) {
         const anchor = sel.anchorNode;
         const start = (
@@ -4690,11 +4702,12 @@ export default function DafViewer(props: DafViewerProps = {}): JSX.Element {
                   segIdx={a().segIdx}
                   onClose={clearActive}
                   mobile={isMobile()}
-                  getAnchorRect={() => unionRectOf(a().els)}
+                  getAnchorRect={() => unionRectOf(popupEls(a()))}
                   maxWords={MAX_PHRASE_WORDS}
                   scope={a().scope}
                   published={a().scope === 'phrase' ? a().phrase?.published : undefined}
                   hasPhrase={!!a().phrase}
+                  wholeComment={!!a().phrase?.published?.heading}
                   hasSentence={!!a().sentence}
                   onScopeChange={selectTranslationScope}
                   entity={a().entity}

@@ -1,7 +1,8 @@
 /**
  * GET /api/tosafot-english/:tractate/:page: the published English of the
- * page's Tosafot, phrase by phrase. The reader puts the phrases onto the
- * printed words itself (lib/tosafot-english/match.ts). No model is called.
+ * page's Tosafot, phrase by phrase or for a whole comment. The reader puts the
+ * phrases onto the printed words itself (lib/tosafot-english/match.ts). No
+ * model is called.
  */
 
 import type { Hono } from 'hono';

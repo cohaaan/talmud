@@ -1853,8 +1853,12 @@ export const ES: Record<string, string> = {
   'translation.loading': 'Traduciendo…',
   'translation.unavailable':
     'La traducción no está disponible en este momento. Vuelve a intentarlo más tarde.',
-  'translation.tosafotCredit': 'Traducido al inglés por el rabino Ephraim Piekarski.',
-  'translation.tosafotSource': 'Comentario completo en Sefaria (CC BY-NC)',
+  'translation.comment': 'Todo el Tosafot',
+  'translation.tosafotCredit.piekarski': 'Traducido al inglés por el rabino Ephraim Piekarski.',
+  'translation.tosafotCredit.buckler':
+    'Por Jan Buckler. La negrita es la traducción; el resto es explicación.',
+  'translation.tosafotCredit.community': 'Traducido al inglés por voluntarios de Sefaria.',
+  'translation.tosafotSource': 'Comentario completo en Sefaria ({license})',
   'translation.mobileHint':
     'Pulsa otra palabra a un máximo de {max} palabras para traducir el fragmento · vuelve a pulsar para cerrar',
   'translation.seeProfile': 'Ver ficha →',

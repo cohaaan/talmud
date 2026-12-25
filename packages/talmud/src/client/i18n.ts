@@ -3503,13 +3503,22 @@ const CATALOG = {
     en: 'Translation is unavailable right now. Please try again later.',
     he: 'התרגום אינו זמין כרגע. נסו שוב מאוחר יותר.',
   },
-  'translation.tosafotCredit': {
+  'translation.comment': { en: 'Whole Tosafot', he: 'כל הדיבור' },
+  'translation.tosafotCredit.piekarski': {
     en: 'Translated by Rabbi Ephraim Piekarski.',
     he: 'תרגום: הרב אפרים פיקרסקי.',
   },
+  'translation.tosafotCredit.buckler': {
+    en: 'By Jan Buckler. Bold is the translation, the rest is explanation.',
+    he: 'מאת יאן בקלר. המודגש הוא התרגום, והשאר הסבר.',
+  },
+  'translation.tosafotCredit.community': {
+    en: 'Translated by Sefaria volunteers.',
+    he: 'תרגום: מתנדבי ספריא.',
+  },
   'translation.tosafotSource': {
-    en: 'Full comment on Sefaria (CC BY-NC)',
-    he: 'הדיבור המלא בספריא (CC BY-NC)',
+    en: 'Full comment on Sefaria ({license})',
+    he: 'הדיבור המלא בספריא ({license})',
   },
   'translation.mobileHint': {
     en: 'Tap another word within {max} words to translate a region · tap again to close',

@@ -1,6 +1,6 @@
 # Tap a Tosafot word, read the published English of its phrase
 
-Status, 2026-12-24: phases 1 and 2 are built on the branch `rashi-tosafot-english`. Nothing is merged.
+Status, 2026-12-24: phases 1, 2 and 4 are built on the branch `rashi-tosafot-english`. Nothing is merged.
 
 ## The idea
 
@@ -36,8 +36,8 @@ No existing cache key, prompt or recipe changes.
 
 - [x] **1. Match** every published phrase on Sefaria in this layout.
 - [x] **2. Show it** in the word popup, on desktop and phone.
-- [ ] **3. More tractates from the same translator.** His site has the full text for many more Tosafot in PDF files, in the same layout. At least 1,639 comments that Sefaria lacks in English appear there, in Pesachim, Shabbos, Bava Kamma, Kiddushin, Bava Metzia, Kesubos, Makkos and Gittin. These need his permission first.
-- [ ] **4. Whole-comment English.** Another 922 comments on Sefaria have a human translation with no Hebrew lines in it (Jan Buckler, CC-BY; Sefaria community, CC0). They can be shown for the whole comment today. Matching them by phrase needs either a person or a model that only marks where each sentence belongs and writes nothing.
+- [ ] **3. More tractates from the same translator.** His site has the full text for many more Tosafot in PDF files, in the same layout. At least 1,639 comments that Sefaria lacks in English appear there, in Pesachim, Shabbos, Bava Kamma, Kiddushin, Bava Metzia, Kesubos, Makkos and Gittin. Four sample PDFs downloaded, and the two that were read have the same Hebrew and English lines, with a few Hebrew letters lost. The links for Bava Kamma and Bava Metzia are written differently and still need work. No full PDF text is saved yet, only his short summaries. These need his permission before the text goes in a public repository.
+- [x] **4. Whole-comment English.** Another 856 comments have a human translation on Sefaria with no Hebrew lines in it: 431 by Jan Buckler (CC-BY) and 425 by Sefaria volunteers (CC0). They cannot be tied to a few words, so a tap opens the English of the whole comment. All 887 candidates were read against their Hebrew by AI reviewers first; 30 were filed under the wrong comment, unfinished, or not a translation, and are listed in `lib/tosafot-english/left-out.ts`. One more has no licence.
 - [ ] **5. Tosafot with no published English** stay as they are.
 
 Left out on purpose: versions with an unknown licence, a version labelled as ChatGPT's, and two in French.

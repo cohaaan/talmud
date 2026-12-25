@@ -1880,8 +1880,12 @@ export const FR: Record<string, string> = {
   'translation.phrase': 'Expression',
   'translation.loading': 'Traduction…',
   'translation.unavailable': 'La traduction est indisponible pour le moment. Réessayez plus tard.',
-  'translation.tosafotCredit': 'Traduit en anglais par le rabbin Ephraim Piekarski.',
-  'translation.tosafotSource': 'Commentaire complet sur Sefaria (CC BY-NC)',
+  'translation.comment': 'Tout le Tosafot',
+  'translation.tosafotCredit.piekarski': 'Traduit en anglais par le rabbin Ephraim Piekarski.',
+  'translation.tosafotCredit.buckler':
+    'Par Jan Buckler. Le gras est la traduction, le reste est l’explication.',
+  'translation.tosafotCredit.community': 'Traduit en anglais par des bénévoles de Sefaria.',
+  'translation.tosafotSource': 'Commentaire complet sur Sefaria ({license})',
   'translation.mobileHint':
     'Touchez un autre mot à moins de {max} mots pour traduire une zone · touchez à nouveau pour fermer',
   'translation.seeProfile': 'Voir le profil →',

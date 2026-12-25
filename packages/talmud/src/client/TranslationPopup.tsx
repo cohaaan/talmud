@@ -1,8 +1,10 @@
+import { sanitizeHtml } from '@corpus/core/text/sanitizeHtml';
 import { noteAiResponse } from '@corpus/ui/aiStatus';
 import { startStudy } from '@corpus/ui/studyMetrics';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show } from 'solid-js';
 import { LruMap } from '../lib/lruMap';
+import { TOSAFOT_TRANSLATIONS } from '../lib/tosafot-english/source';
 import { phraseGloss } from '../lib/translation-phrases';
 import { hasWordInfo, markRootLetters, type WordInfo, wordInfoEligible } from '../lib/word-info';
 import { lang, t } from './i18n';
@@ -42,6 +44,8 @@ export interface TranslationPopupProps {
   maxWords?: number;
   scope?: TranslationScope;
   hasPhrase?: boolean;
+  /** The wider selection is a whole Tosafot, not a phrase of it. */
+  wholeComment?: boolean;
   hasSentence?: boolean;
   onScopeChange?: (scope: TranslationScope) => void;
   /** A published translation of the selected words. Shown with its credit, and
@@ -373,7 +377,7 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
             color: '#333',
           }}
         >
-          <For each={markRootLetters(props.word, info()?.root)}>
+          <For each={markRootLetters(props.published?.heading ?? props.word, info()?.root)}>
             {(run) => (
               <span class={run.root ? 'translation-root-letter' : undefined}>{run.text}</span>
             )}
@@ -420,13 +424,27 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
               <Show when={props.published}>
                 {(published) => (
                   <>
-                    <div dir="ltr" lang="en" class="translation-published">
-                      {published().text}
-                    </div>
+                    <Show
+                      when={published().heading}
+                      fallback={
+                        <div dir="ltr" lang="en" class="translation-published">
+                          {published().text}
+                        </div>
+                      }
+                    >
+                      <div
+                        dir="ltr"
+                        lang="en"
+                        class="translation-published"
+                        innerHTML={sanitizeHtml(published().text)}
+                      />
+                    </Show>
                     <div class="translation-credit">
-                      {t('translation.tosafotCredit')}{' '}
+                      {t(`translation.tosafotCredit.${published().by}`)}{' '}
                       <a href={published().url} target="_blank" rel="noopener noreferrer">
-                        {t('translation.tosafotSource')}
+                        {t('translation.tosafotSource', {
+                          license: TOSAFOT_TRANSLATIONS[published().by].license.replace('-', ' '),
+                        })}
                       </a>
                     </div>
                   </>
@@ -455,7 +473,11 @@ export function TranslationPopup(props: TranslationPopupProps): JSX.Element {
                       aria-pressed={props.scope === scope ? 'true' : 'false'}
                       onClick={() => props.onScopeChange?.(scope)}
                     >
-                      {t(`translation.${scope}`)}
+                      {t(
+                        scope === 'phrase' && props.wholeComment
+                          ? 'translation.comment'
+                          : `translation.${scope}`,
+                      )}
                     </button>
                   )}
                 </For>

@@ -393,23 +393,25 @@ class SefariaAPI {
     return response.json();
   }
 
-  /** One named English version of a page's Tosafot, or undefined when Sefaria
-   *  does not have that version for the page. */
-  async getTosafotVersion(
+  /** The named English versions of a page's Tosafot. Those that Sefaria does not
+   *  have for the page are left out. */
+  async getTosafotVersions(
     tractate: string,
     page: string,
-    versionTitle: string,
-  ): Promise<{ text: unknown; license?: string } | undefined> {
+    versionTitles: string[],
+  ): Promise<Array<{ versionTitle?: string; text: unknown; license?: string }>> {
     const ref = encodeURIComponent(`Tosafot on ${tractate} ${page}`);
-    const version = encodeURIComponent(`english|${versionTitle}`);
-    const response = await fetch(`${SEFARIA_API_BASE}/v3/texts/${ref}?version=${version}`);
+    const query = versionTitles
+      .map((title) => `version=${encodeURIComponent(`english|${title}`)}`)
+      .join('&');
+    const response = await fetch(`${SEFARIA_API_BASE}/v3/texts/${ref}?${query}`);
     // Some pages have no Tosafot at all.
-    if (response.status === 404) return undefined;
-    if (!response.ok) throw new Error(`Failed to fetch Tosafot version: ${response.statusText}`);
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`Failed to fetch Tosafot versions: ${response.statusText}`);
     const data = (await response.json()) as {
       versions?: Array<{ versionTitle?: string; license?: string; text: unknown }>;
     };
-    return data.versions?.find((v) => v.versionTitle === versionTitle);
+    return data.versions ?? [];
   }
 
   async getRelated(ref: string): Promise<SefariaRelatedResponse> {
