@@ -13,8 +13,9 @@ Where TorahLM publishes the printed page's layout (https://torahlm.org/daf/api),
 the page is fitted to it instead: the saved shape then carries a print plan
 (the printed line breaks, spacer heights and type sizes), and the reader draws
 the daf from that plan (`src/lib/daf-render/core/printed.ts`). Pages whose text
-differs from the print, pages with diagrams, and pages TorahLM does not
-publish keep the measured shape. TorahApp is credited on the About page; the
+differs from the print, pages where our text does not fit the printed lines
+without one column running over another, pages with diagrams, and pages TorahLM
+does not publish keep the measured shape. TorahApp is credited on the About page; the
 plan also carries the page's own TorahApp link.
 
 1. Fetch the printed layouts (once; about 5,400 pages, an hour at a gentle
@@ -39,3 +40,9 @@ When the reader's text preparation (`src/client/prepareDaf.ts`), the daf's
 CSS or its fonts change, bump `DAF_SHAPE_VERSION` in `src/lib/daf-shape.ts`
 and measure again. Until then the server keeps drawing the old shapes, and
 the reader swaps in its own drawing about a second later.
+
+When only the fit to the print changes (`printed-fit.ts`), keep the version and
+measure again into a new file: `measure.mjs` skips pages already in the old
+one. The upload replaces the saved shapes under the same keys, and readers get
+them within about a day (the server keeps a shape for 24 hours). Nothing on the
+site changes until then.

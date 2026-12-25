@@ -486,6 +486,11 @@ export function applyPrintedLines(html: string, column: PrintedColumn): string |
       block.className = k === column.catchword ? 'daf-pl-short daf-pl-catchword' : 'daf-pl-short';
       block.appendChild(content);
       range.insertNode(block);
+      // Cutting the opening word out of its .gdropcap leaves that element's
+      // empty end behind. It drew a second opening-word box on a tractate's
+      // first page, and pushed the Gemara down into the commentaries.
+      const rest = block.nextElementSibling;
+      if (rest?.classList.contains('gdropcap') && !rest.textContent?.trim()) rest.remove();
     }
   }
   return doc.body.innerHTML;

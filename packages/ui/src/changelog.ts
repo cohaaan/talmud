@@ -20,6 +20,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-24',
+    title: 'Rashi and Tosafot no longer run over the Gemara',
+    body: 'Since the daf began following the printed page, some pages, such as Berakhot 5b, had lines of Rashi or Tosafot printed on top of the Gemara. A page where our text does not fit the printed lines now keeps the earlier layout, so every line can be read.',
+  },
+  {
     date: '2026-12-23',
     title: 'New notes put the Hebrew first more often',
     body: 'Some notes on talmud.dev still read "permanent knots (קשר של קיימא)" instead of "קשר של קיימא (permanent knots)". New notes are now checked for this once, before they are saved, in English, French and Spanish.',

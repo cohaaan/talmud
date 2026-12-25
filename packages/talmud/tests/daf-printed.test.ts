@@ -223,6 +223,21 @@ describe('applying the printed lines to our HTML', () => {
     expect(doc.body.lastElementChild?.className).toBe('daf-pl-short');
   });
 
+  it("leaves no second, empty opening-word box on a tractate's first page", () => {
+    // The opening of Berakhot 2a as our text source marks it up, words tagged.
+    const opening =
+      '<span class="gdropcap"><span class="daf-word">מאימתי</span>\r\n</span><span class="daf-word">קורין</span> <span class="daf-word">את</span>';
+    const out = applyPrintedLines(opening, { words: 3, breaks: [0], short: [0] }) ?? '';
+    const doc = new DOMParser().parseFromString(`<body>${out}</body>`, 'text/html');
+    const boxes = [...doc.querySelectorAll('.gdropcap')];
+    expect(boxes.map((b) => b.textContent?.trim())).toEqual(['מאימתי']);
+    expect([...doc.querySelectorAll('.daf-word')].map((w) => w.textContent)).toEqual([
+      'מאימתי',
+      'קורין',
+      'את',
+    ]);
+  });
+
   it('refuses a plan fitted to a different number of words', () => {
     expect(applyPrintedLines(html, { words: 4, breaks: [0] })).toBeNull();
     expect(
